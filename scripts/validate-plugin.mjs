@@ -169,8 +169,17 @@ function validateHooks() {
   }
   for (const [eventName, matchers] of Object.entries(hooks.hooks)) {
     seenEvents.add(eventName);
-    if (!Array.isArray(matchers) || matchers.length !== 1) {
-      throw new Error(`${eventName} must declare exactly one matcher entry`);
+    const hasNotice = ["SessionStart", "UserPromptSubmit"].includes(eventName);
+    if (!Array.isArray(matchers) || matchers.length !== (hasNotice ? 2 : 1)) {
+      throw new Error(`${eventName} has unexpected lifecycle hook registrations`);
+    }
+    if (hasNotice) {
+      const notices = matchers[1]?.hooks;
+      if (notices?.length !== 1 || notices[0]?.type !== "process" ||
+          notices[0]?.command !== "node" ||
+          JSON.stringify(notices[0]?.args) !== JSON.stringify(["${ZCODE_PLUGIN_ROOT}/hooks/bridge-notice.mjs"])) {
+        throw new Error(`${eventName} must register the Bridge notice process`);
+      }
     }
     const hooksForMatcher = matchers[0]?.hooks;
     if (!Array.isArray(hooksForMatcher) || hooksForMatcher.length !== 1) {
