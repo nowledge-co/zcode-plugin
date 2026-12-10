@@ -59,6 +59,19 @@ function runHook(input, nmemStatus = 0, bridge = {}) {
 
 const startup = { hook_event_name: "SessionStart", session_id: "bridge-fixture" };
 assert.equal(runHook(startup, 1).stdout, "");
+const bridgeDefaultOn = runHook(startup, 1, {
+  NMEM_AGENT_CONTEXT: "private-role",
+});
+const bridgeDefaultContext = JSON.parse(bridgeDefaultOn.stdout).hookSpecificOutput.additionalContext;
+assert.match(bridgeDefaultContext, /--resolved-space-id/);
+assert.doesNotMatch(bridgeDefaultContext, /private-role/);
+assert.equal(
+  runHook(startup, 1, {
+    NMEM_BRIDGE_INBOX_ON_START: "0",
+    NMEM_AGENT_CONTEXT: "private-role",
+  }).stdout,
+  "",
+);
 const bridge = runHook(startup, 1, {
   NMEM_BRIDGE_INBOX_ON_START: "1",
   NMEM_AGENT_CONTEXT: "private-role",
