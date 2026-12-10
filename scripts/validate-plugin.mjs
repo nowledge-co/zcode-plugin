@@ -48,8 +48,8 @@ function validateManifest(manifest) {
     throw new Error("manifest.name does not match the ZCode name format");
   }
   requireString(manifest.version, "manifest.version");
-  if (manifest.version !== "0.2.3") {
-    throw new Error("manifest.version must be 0.2.3");
+  if (manifest.version !== "0.2.5") {
+    throw new Error("manifest.version must be 0.2.5");
   }
   if (!/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/.test(manifest.version)) {
     throw new Error("manifest.version must be a semantic version");
@@ -172,21 +172,34 @@ function validateHooks() {
   if (!hooks || typeof hooks !== "object" || !hooks.hooks || typeof hooks.hooks !== "object") {
     throw new Error("hooks/hooks.json must contain hooks");
   }
+  const allowedArgs = new Set([
+    "${ZCODE_PLUGIN_ROOT}/hooks/zcode-mem-hook.mjs",
+    "${ZCODE_PLUGIN_ROOT}/hooks/bridge-notice.mjs",
+  ]);
   for (const [eventName, matchers] of Object.entries(hooks.hooks)) {
     seenEvents.add(eventName);
-    if (!Array.isArray(matchers) || matchers.length !== 1) {
-      throw new Error(`${eventName} must declare exactly one matcher entry`);
+    if (!Array.isArray(matchers) || matchers.length === 0) {
+      throw new Error(`${eventName} must declare at least one matcher entry`);
     }
-    const hooksForMatcher = matchers[0]?.hooks;
-    if (!Array.isArray(hooksForMatcher) || hooksForMatcher.length !== 1) {
-      throw new Error(`${eventName} must declare exactly one process hook`);
+    let hasMainHook = false;
+    for (const matcher of matchers) {
+      const hooksForMatcher = matcher?.hooks;
+      if (!Array.isArray(hooksForMatcher) || hooksForMatcher.length !== 1) {
+        throw new Error(`${eventName} must declare exactly one process hook per matcher`);
+      }
+      const hook = hooksForMatcher[0];
+      if (hook.type !== "process" || hook.command !== "node") {
+        throw new Error(`${eventName} hook must run as a node process`);
+      }
+      if (!Array.isArray(hook.args) || hook.args.length !== 1 || !allowedArgs.has(hook.args[0])) {
+        throw new Error(`${eventName} hook args must point at hooks/zcode-mem-hook.mjs or hooks/bridge-notice.mjs`);
+      }
+      if (hook.args[0] === "${ZCODE_PLUGIN_ROOT}/hooks/zcode-mem-hook.mjs") {
+        hasMainHook = true;
+      }
     }
-    const hook = hooksForMatcher[0];
-    if (hook.type !== "process" || hook.command !== "node") {
-      throw new Error(`${eventName} hook must run as a node process`);
-    }
-    if (!Array.isArray(hook.args) || hook.args.length !== 1 || hook.args[0] !== "${ZCODE_PLUGIN_ROOT}/hooks/zcode-mem-hook.mjs") {
-      throw new Error(`${eventName} hook args must point at hooks/zcode-mem-hook.mjs`);
+    if (!hasMainHook) {
+      throw new Error(`${eventName} must include hooks/zcode-mem-hook.mjs`);
     }
   }
   for (const eventName of ["SessionStart", "UserPromptSubmit", "Stop"]) {
