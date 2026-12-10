@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.2.5] - Unreleased
+
+- MCP follows the workspace selected by nmem on each new session. Requires nmem 0.10.126 or later.
+
 ## 0.2.4 - 2026-11-26
 
 - Supply real session correlation and consume local Bridge notices before user prompts. Ongoing identity-mailbox subscriptions require explicit user intent; the existing startup inbox scope is unchanged.
