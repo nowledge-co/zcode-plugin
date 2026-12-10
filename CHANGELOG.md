@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.5 - 2026-12-10
+
+- Enable the Bridge `SessionStart` inbox check by default whenever `NMEM_AGENT_CONTEXT` is configured (set `NMEM_BRIDGE_INBOX_ON_START=0` to opt out; stays quiet when `NMEM_AGENT_CONTEXT` is unset) (#13).
+
 ## 0.2.4 - 2026-11-26
 
 - Supply real session correlation and consume local Bridge notices before user prompts. Ongoing identity-mailbox subscriptions require explicit user intent; the existing startup inbox scope is unchanged.
