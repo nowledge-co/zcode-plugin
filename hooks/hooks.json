@@ -23,7 +23,7 @@
             "args": [
               "${ZCODE_PLUGIN_ROOT}/hooks/bridge-notice.mjs"
             ],
-            "timeoutMs": 2000
+            "timeoutMs": 5000
           }
         ]
       }
