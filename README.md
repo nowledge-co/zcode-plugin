@@ -4,7 +4,7 @@
 
 ## Session-memory sync
 
-Version 0.2.5 uses ZCode's hook contract:
+Version 0.2.6 uses ZCode's hook contract:
 
 - `SessionStart` reads the Nowledge Mem Context Bundle and injects it as additional context.
 - `UserPromptSubmit` records the submitted prompt for the current session, then performs bounded memory recall for prompts that clearly need prior decisions, history, or connector context.
@@ -75,7 +75,7 @@ marketplace = {
     "description": "Local Nowledge Mem ZCode plugin source",
     "plugins": [{
         "name": "nowledge-mem-zcode",
-        "version": "0.2.5",
+        "version": "0.2.6",
         "description": "Native cross-tool memory for ZCode through Nowledge Mem MCP, Skills, commands, and hooks.",
         "source": {"source": "directory", "path": str(plugin_dir)},
     }],
@@ -119,7 +119,7 @@ New-Item -ItemType Directory -Force -Path $MarketplaceDir | Out-Null
   description = "Local Nowledge Mem ZCode plugin source"
   plugins = @(@{
     name = "nowledge-mem-zcode"
-    version = "0.2.5"
+    version = "0.2.6"
     description = "Native cross-tool memory for ZCode through Nowledge Mem MCP, Skills, commands, and hooks."
     source = @{
       source = "directory"
@@ -188,7 +188,9 @@ The repository also has a static integration contract test. There is currently n
 
 ## Bridge mailbox
 
-Set `NMEM_BRIDGE_INBOX_ON_START=1` and an approved `NMEM_AGENT_CONTEXT` before launch. The `SessionStart` hook asks the agent to check one exact-Space inbox page through the configured Cloud `nmem bridge` connection.
+For Cloud sessions, `SessionStart` automatically runs bounded (`3.0s`) native session preparation (`bridge session --host=zcode --session-id=<session_id> prepare --cloud-only`) without requiring `NMEM_AGENT_CONTEXT` (opt out with `NMEM_BRIDGE_SESSION_MAILBOX=0`). Local backends (`skipped_local_backend`), missing CLIs, and Cloud accounts where Bridge is disabled (`feature_disabled` without an explicit Context) stay silent.
+
+For an explicit role-mailbox startup check, set an approved `NMEM_AGENT_CONTEXT` before launch (enabled by default; set `NMEM_BRIDGE_INBOX_ON_START=0` to disable). The `SessionStart` hook asks the agent to check one exact-Space inbox page through the configured Cloud `nmem bridge` connection.
 
 ## Bridge mailbox notices
 
