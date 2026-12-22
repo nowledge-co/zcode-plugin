@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.2.6] - Unreleased
+
+- MCP follows the workspace selected by nmem on each new session. Requires nmem 0.10.126 or later.
+
 ## 0.2.5 - 2026-12-21
 
 - Automatically prepare Cloud Bridge sessions on `SessionStart` via bounded single-shot `bridge session --host=zcode --session-id=<session_id> prepare --cloud-only` without requiring `NMEM_AGENT_CONTEXT` (`NMEM_BRIDGE_SESSION_MAILBOX=0` opts out), raising the `SessionStart` Bridge hook timeout to `5000ms` and staying silent on Local backends, offline probes, and unconfigured `feature_disabled` accounts (#15).
